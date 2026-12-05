@@ -1,8 +1,10 @@
-import type { ApiProtocol, LetheSettings } from '../types/note';
+import type { ApiProtocol, LetheSettings, PaperTheme } from '../types/note';
+import { isValidPaperTheme } from './theme';
 
 const STORAGE_KEY = 'lethe-notes-settings-v1';
 
 export const DEFAULT_SETTINGS: LetheSettings = {
+  theme: 'xuan',
   apiProtocol: 'openai',
   apiBaseUrl: '',
   apiKey: '',
@@ -131,8 +133,10 @@ export function loadSettings(): LetheSettings {
     const parsed = JSON.parse(raw) as Partial<LetheSettings>;
     const apiProtocol: ApiProtocol =
       parsed.apiProtocol === 'anthropic' ? 'anthropic' : 'openai';
+    const theme: PaperTheme = isValidPaperTheme(parsed.theme) ? parsed.theme : 'xuan';
 
     return {
+      theme,
       apiProtocol,
       apiBaseUrl: typeof parsed.apiBaseUrl === 'string' ? parsed.apiBaseUrl : '',
       apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',

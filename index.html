@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="xuan">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -9,6 +9,26 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="忘川笔记" />
     <title>忘川笔记 · Lethe Notes</title>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('lethe-notes-settings-v1');
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          var map = {
+            xuan: ['#f6f2e9', '#2b2926'],
+            ink: ['#1c1a17', '#e8e1d3'],
+            bamboo: ['#edf2ec', '#222a24'],
+            antique: ['#efe5d2', '#2e241b'],
+          };
+          var t = parsed && map[parsed.theme] ? parsed.theme : 'xuan';
+          document.documentElement.dataset.theme = t;
+          document.documentElement.style.backgroundColor = map[t][0];
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', map[t][0]);
+        } catch (e) {}
+      })();
+    </script>
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <link
       rel="icon"
@@ -22,7 +42,7 @@
       rel="stylesheet"
     />
   </head>
-  <body style="background-color: #f6f2e9; color: #2b2926">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

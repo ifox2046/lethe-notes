@@ -1,19 +1,17 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Capacitor } from '@capacitor/core';
-import { StatusBar, Style } from '@capacitor/status-bar';
 import { registerSW } from 'virtual:pwa-register';
+import { loadSettings } from './lib/settings';
+import { applyPaperTheme } from './lib/theme';
 import './index.css';
 import App from './App';
 
 const isDesktopShell = typeof window !== 'undefined' && Boolean(window.letheDesktop?.isDesktop);
 const isNativeMobile = Capacitor.isNativePlatform();
 
-// Style Android/iOS native status bar to match warm Xuan paper
-if (isNativeMobile) {
-  void StatusBar.setStyle({ style: Style.Light }).catch(() => {});
-  void StatusBar.setBackgroundColor({ color: '#f6f2e9' }).catch(() => {});
-}
+// Apply persisted paper theme (and sync native Android status bar) before initial mount
+applyPaperTheme(loadSettings().theme);
 
 // Register PWA Service Worker in web browsers only (skip inside Electron & Capacitor native shells)
 if (

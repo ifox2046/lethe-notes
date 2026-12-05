@@ -14,6 +14,7 @@ export interface WeatheringDeps {
   persistNote?: (note: NoteRecord) => Promise<NoteRecord>;
   rewriteLlm?: typeof rewriteWithLlm;
   now?: () => number;
+  usedStage3Fragments?: Set<string>;
 }
 
 async function generateWeatheredText(
@@ -22,6 +23,7 @@ async function generateWeatheredText(
   seed: number,
   settings: LetheSettings,
   rewriteFn: typeof rewriteWithLlm,
+  usedStage3Fragments?: Set<string>,
   onByokFallback?: () => void,
 ): Promise<string> {
   if (isLlmConfigured(settings)) {
@@ -32,7 +34,13 @@ async function generateWeatheredText(
     }
   }
 
-  return targetStage === 2 ? degradeToStage2Local(content) : degradeToStage3Local(content, seed);
+  if (targetStage === 2) {
+    return degradeToStage2Local(content);
+  }
+
+  const fragment = degradeToStage3Local(content, seed, usedStage3Fragments);
+  usedStage3Fragments?.add(fragment);
+  return fragment;
 }
 
 /**
@@ -71,6 +79,7 @@ export async function advanceNoteToStage(
     note.seed,
     settings,
     rewriteFn,
+    deps.usedStage3Fragments,
     onByokFallback,
   );
 
@@ -86,7 +95,7 @@ export async function advanceNoteToStage(
 }
 
 /**
- * Lazy weathering pass triggered on app open (and after debug time jumps).
+ * Lazy weathering pass triggered on app open.
  * Runs with bounded concurrency to avoid flooding BYOK endpoints.
  */
 export async function runWeatheringPass(
@@ -98,6 +107,15 @@ export async function runWeatheringPass(
 ): Promise<NoteRecord[]> {
   const realNow = deps.now ? deps.now() : Date.now();
   const effectiveNow = getEffectiveNow(settings, realNow);
+
+  const usedStage3Fragments =
+    deps.usedStage3Fragments ??
+    new Set(notes.filter((n) => n.stage === 3 && n.content.trim()).map((n) => n.content.trim()));
+
+  const sharedDeps: WeatheringDeps = {
+    ...deps,
+    usedStage3Fragments,
+  };
 
   const queue: Array<{ note: NoteRecord; targetStage: EntropyStage }> = [];
   for (const note of notes) {
@@ -138,7 +156,7 @@ export async function runWeatheringPass(
           item.targetStage,
           settings,
           'time',
-          deps,
+          sharedDeps,
           callbacks.onByokFallback,
         );
         results.push(updated);

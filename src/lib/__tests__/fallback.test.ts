@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { degradeToStage2Local, degradeToStage3Local } from '../fallback';
+import {
+  ALL_STAGE_3_FRAGMENTS,
+  degradeToStage2Local,
+  degradeToStage3Local,
+  inferFragmentMood,
+  STAGE_3_FRAGMENT_POOLS,
+} from '../fallback';
 
 describe('local poetic entropy fallback', () => {
   it('strips dates, numbers, currency units, URLs, and utilitarian jargon in Stage 2', () => {
@@ -18,17 +24,28 @@ describe('local poetic entropy fallback', () => {
     expect(resultAmount).not.toContain('50000');
   });
 
-  it('produces a non-empty Stage 3 fragment strictly <= 20 characters', () => {
-    const samples = [
-      '今天下午要开产品评审会，整理三季度 OKR 指标',
-      '窗外下雨了，突然想起很多年前的一段路',
-      'TODO: buy milk, call Alice at 9:30am, finish deck',
-    ];
+  it('has 96 unique Zhuangzi & shanshui fragments strictly <= 20 characters', () => {
+    expect(ALL_STAGE_3_FRAGMENTS.length).toBe(96);
+    expect(new Set(ALL_STAGE_3_FRAGMENTS).size).toBe(96);
 
-    for (const [idx, text] of samples.entries()) {
-      const collapsed = degradeToStage3Local(text, (idx + 1) * 0.23);
-      expect(collapsed.trim().length).toBeGreaterThan(0);
-      expect(Array.from(collapsed).length).toBeLessThanOrEqual(20);
+    for (const line of ALL_STAGE_3_FRAGMENTS) {
+      expect(line.trim().length).toBeGreaterThan(0);
+      expect(Array.from(line).length).toBeLessThanOrEqual(20);
     }
+  });
+
+  it('infers emotional mood pools and avoids recently used Stage 3 fragments', () => {
+    expect(inferFragmentMood('加班到深夜真的好累好冷')).toBe('rain');
+    expect(inferFragmentMood('明天截止交季度 KPI 汇报，压力很大')).toBe('wind');
+    expect(inferFragmentMood('读庄子忽然想到人生的意义与执念')).toBe('zhuangzi');
+    expect(inferFragmentMood('午后喝了一杯清茶，看窗外云卷云舒')).toBe('mountain');
+
+    const first = degradeToStage3Local('加班好累', 0.42);
+    expect(STAGE_3_FRAGMENT_POOLS.rain).toContain(first);
+
+    const avoid = new Set([first]);
+    const second = degradeToStage3Local('加班好累', 0.42, avoid);
+    expect(second).not.toBe(first);
+    expect(Array.from(second).length).toBeLessThanOrEqual(20);
   });
 });

@@ -87,8 +87,6 @@ export function NoteReaderModal({
       }
 
       triggeredRef.current = true;
-      // Freeze the pre-collapse original text so the 1.5s dissolve animation dissolves the original
-      // text rather than prematurely swapping to the collapsed Stage 3 fragment
       setDissolvingSnapshot(note.content);
       setWhisper(reasonMessage);
       setPhase('dissolving');
@@ -104,8 +102,6 @@ export function NoteReaderModal({
         return;
       }
 
-      // If a slow BYOK LLM is still running after dissolution finishes, show calm condensing state
-      // instead of locking on a blank card
       if (!resolved) {
         setPhase('condensing');
       }
@@ -121,7 +117,6 @@ export function NoteReaderModal({
     [note, onForceCollapse],
   );
 
-  // Trigger anti-obsession automatically if viewCount exceeds threshold (> 3)
   useEffect(() => {
     if (note.viewCount > OBSESSION_VIEW_LIMIT && note.stage < 3) {
       const timer = setTimeout(() => {
@@ -132,7 +127,6 @@ export function NoteReaderModal({
     return undefined;
   }, [note.viewCount, note.stage, triggerObsessionPenalty]);
 
-  // Document-level capture listener guarantees Android/iOS WebView native Copy menu always triggers penalty
   useEffect(() => {
     function handleDocumentCopyOrCut(e: ClipboardEvent) {
       e.preventDefault();
@@ -149,7 +143,6 @@ export function NoteReaderModal({
     };
   }, [triggerObsessionPenalty]);
 
-  // Escape always closes freely (any in-flight collapse completes in background)
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
@@ -168,7 +161,6 @@ export function NoteReaderModal({
   }
 
   const rawOpacity = computeNoteInkOpacity(note, effectiveNow, debugMode, debugStartedAt);
-  // Keep actively opened notes legible (even Stage 3 stays >= 0.78 inside reader)
   const displayOpacity = note.stage === 3 ? Math.max(rawOpacity, 0.78) : Math.max(rawOpacity, 0.76);
 
   return (
@@ -176,24 +168,23 @@ export function NoteReaderModal({
       role="dialog"
       aria-modal="true"
       aria-label="阅读残卷"
-      className="fixed inset-0 z-30 flex items-center justify-center bg-[#f6f2e9]/92 px-4 py-6 sm:px-6"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-[var(--backdrop-modal)] px-4 py-6 sm:px-6"
       onClick={onClose}
     >
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="relative flex max-h-[82dvh] w-full max-w-[calc(100vw-2rem)] min-w-0 flex-col border border-[#2b2926]/12 bg-[#faf7f0] px-6 py-8 outline-none sm:max-w-xl sm:px-12 sm:py-12"
+        className="relative flex max-h-[82dvh] w-full max-w-[calc(100vw-2rem)] min-w-0 flex-col border border-[var(--paper-edge)] bg-[var(--paper-surface)] px-6 py-8 outline-none sm:max-w-xl sm:px-12 sm:py-12"
         onClick={(e) => e.stopPropagation()}
         onCopy={handleCopyOrCut}
         onCut={handleCopyOrCut}
       >
-        {/* Ink dust particle layer during dissolution */}
         {phase === 'dissolving' && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             {particles.map((p) => (
               <span
                 key={p.id}
-                className="animate-particle-drift absolute rounded-full bg-[#2b2926]/45"
+                className="animate-particle-drift absolute rounded-full bg-[var(--ink-dust)]"
                 style={{
                   left: `${p.left}%`,
                   top: `${p.top}%`,
@@ -209,35 +200,33 @@ export function NoteReaderModal({
           </div>
         )}
 
-        {/* Fixed top bar — never scrolled out of view */}
-        <div className="mb-5 flex shrink-0 items-center justify-between gap-4 border-b border-[#2b2926]/[0.07] pb-3">
+        <div className="mb-5 flex shrink-0 items-center justify-between gap-4 border-b border-[var(--paper-edge)] pb-3">
           <span
             role="status"
             aria-live="polite"
-            className="text-xs tracking-[0.18em] text-[#94342b]"
+            className="text-xs tracking-[0.18em] text-[var(--seal)]"
           >
             {whisper ?? ''}
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="-mr-2 inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center px-2 text-xs tracking-[0.22em] text-[#575148] transition-colors hover:text-[#2b2926]"
+            className="-mr-2 inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center px-2 text-xs tracking-[0.22em] text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
           >
             合卷
           </button>
         </div>
 
-        {/* Scrollable body — long notes & unspaced strings stay readable without horizontal overflow */}
         <div className="min-h-[9rem] min-w-0 flex-1 overflow-x-hidden overflow-y-auto py-3 pr-1">
           {phase === 'collapsed' && collapsedText !== null ? (
-            <p className="animate-ink-emerge break-words [overflow-wrap:anywhere] py-8 text-center text-[1.14rem] leading-[2.3] tracking-[0.24em] text-[#2b2926]">
+            <p className="animate-ink-emerge break-words [overflow-wrap:anywhere] py-8 text-center text-[1.14rem] leading-[2.3] tracking-[0.24em] text-[var(--ink)]">
               {collapsedText}
             </p>
           ) : phase === 'condensing' ? (
             <p
               role="status"
               aria-live="polite"
-              className="animate-ink-breathe py-12 text-center text-sm tracking-[0.24em] text-[#6b6459]"
+              className="animate-ink-breathe py-12 text-center text-sm tracking-[0.24em] text-[var(--ink-muted)]"
             >
               残意凝结中……
             </p>
@@ -245,7 +234,7 @@ export function NoteReaderModal({
             <p
               style={{ opacity: phase === 'dissolving' ? undefined : displayOpacity }}
               className={[
-                'whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[#2b2926]',
+                'whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[var(--ink)]',
                 note.stage === 3 && phase !== 'dissolving'
                   ? 'py-8 text-center text-[1.14rem] leading-[2.3] tracking-[0.24em]'
                   : 'text-[1.06rem] leading-[2.15] tracking-[0.04em]',

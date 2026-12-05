@@ -1,7 +1,7 @@
 {
   "name": "lethe-notes",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "忘川笔记 — 基于庄子「无用之用」与「坐忘」思想的反效率 AI 笔记应用",
   "type": "module",
   "main": "electron/main.cjs",

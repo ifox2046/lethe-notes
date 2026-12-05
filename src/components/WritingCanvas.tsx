@@ -31,7 +31,7 @@ export function WritingCanvas({ draft, onDraftChange, onCommitNote }: WritingCan
     };
   }, []);
 
-  // Auto-grow textarea smoothly so long notes scroll naturally as one Xuan paper sheet
+  // Auto-grow textarea smoothly so long notes scroll naturally as one paper sheet
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) {
@@ -98,7 +98,7 @@ export function WritingCanvas({ draft, onDraftChange, onCommitNote }: WritingCan
           aria-label="忘川宣纸输入框"
           spellCheck={false}
           className={[
-            'xuan-textarea min-h-[34dvh] w-full resize-none overflow-hidden border-0 bg-transparent text-[1.12rem] leading-[2.15] tracking-[0.04em] text-[#2b2926] outline-none placeholder:text-[#6b6459] sm:min-h-[46vh] sm:text-[1.22rem]',
+            'xuan-textarea min-h-[34dvh] w-full resize-none overflow-hidden border-0 bg-transparent text-[1.12rem] leading-[2.15] tracking-[0.04em] text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)] sm:min-h-[46vh] sm:text-[1.22rem]',
             sinking ? 'animate-paper-sink' : 'transition-opacity duration-300',
           ].join(' ')}
         />
@@ -106,14 +106,14 @@ export function WritingCanvas({ draft, onDraftChange, onCommitNote }: WritingCan
         {commitError && (
           <p
             role="alert"
-            className="mt-4 border border-[#94342b]/30 bg-[#fdebeb]/70 px-3.5 py-2.5 text-xs leading-relaxed text-[#94342b]"
+            className="mt-4 border border-[var(--status-err-border)] bg-[var(--status-err-bg)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--status-err-text)]"
           >
             {commitError}
           </p>
         )}
       </div>
 
-      {/* Sticky mobile-friendly action & quiet covenant footer — always transparent over Xuan paper */}
+      {/* Sticky mobile-friendly action & quiet covenant footer — always transparent over paper */}
       <div
         className={[
           'sticky bottom-4 mt-8 flex min-h-12 items-center justify-between gap-4 bg-transparent py-1 sm:static',
@@ -125,12 +125,12 @@ export function WritingCanvas({ draft, onDraftChange, onCommitNote }: WritingCan
             <p
               role="status"
               aria-live="polite"
-              className="text-xs tracking-[0.22em] text-[#575148] transition-opacity duration-500"
+              className="text-xs tracking-[0.22em] text-[var(--ink-secondary)] transition-opacity duration-500"
             >
               {commitEcho}
             </p>
           ) : !hasContent ? (
-            <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs leading-relaxed tracking-[0.1em] text-[#6b6459]">
+            <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs leading-relaxed tracking-[0.1em] text-[var(--ink-muted)]">
               <span>三日去执，七日成诗，三十日归空</span>
               <span aria-hidden="true">·</span>
               <span>莫复制、莫屡顾</span>
@@ -152,10 +152,10 @@ export function WritingCanvas({ draft, onDraftChange, onCommitNote }: WritingCan
               sinking ? 'pointer-events-none opacity-0' : 'opacity-100',
             ].join(' ')}
           >
-            <span className="font-mono-meta hidden text-[11px] tracking-normal text-[#6b6459] sm:inline">
+            <span className="font-mono-meta hidden text-[11px] tracking-normal text-[var(--ink-muted)] sm:inline">
               {shortcutLabel}
             </span>
-            <span className="inline-flex h-8 items-center border border-[#94342b]/75 bg-[#f4eee2]/85 px-3 text-xs tracking-[0.28em] text-[#94342b] transition-colors duration-200 group-hover:bg-[#94342b] group-hover:text-[#faf7f0] active:scale-[0.98]">
+            <span className="inline-flex h-8 items-center border border-[var(--seal)] bg-[var(--paper-badge)] px-3 text-xs tracking-[0.28em] text-[var(--seal)] transition-colors duration-200 group-hover:bg-[var(--seal)] group-hover:text-[var(--seal-on)] active:scale-[0.98]">
               沉入
             </span>
           </button>

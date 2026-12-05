@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ApiProtocol, LetheSettings } from '../types/note';
+import type { ApiProtocol, LetheSettings, PaperTheme } from '../types/note';
 import { PROVIDER_PRESETS } from '../lib/settings';
+import { PAPER_THEMES } from '../lib/theme';
 import {
   fetchAvailableModels,
   isLlmConfigured,
@@ -15,11 +16,18 @@ import { useDialogFocus } from '../lib/useDialogFocus';
 interface SettingsDrawerProps {
   open: boolean;
   settings: LetheSettings;
+  onThemeChange: (theme: PaperTheme) => void;
   onSave: (next: LetheSettings) => void;
   onClose: () => void;
 }
 
-export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDrawerProps) {
+export function SettingsDrawer({
+  open,
+  settings,
+  onThemeChange,
+  onSave,
+  onClose,
+}: SettingsDrawerProps) {
   const [draft, setDraft] = useState<LetheSettings>(settings);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<ConnectionTestResult | null>(null);
@@ -43,7 +51,14 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
       setUrlError(null);
       setConfirmDiscard(false);
     }
-  }, [open, settings]);
+    // Reset model draft only when drawer opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  // Keep draft.theme synced when instant paper swatch is toggled
+  useEffect(() => {
+    setDraft((prev) => (prev.theme === settings.theme ? prev : { ...prev, theme: settings.theme }));
+  }, [settings.theme]);
 
   const isDirty = useMemo(() => {
     return (
@@ -102,7 +117,6 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
       apiProtocol: preset.apiProtocol,
       apiBaseUrl: preset.apiBaseUrl,
       model: preset.model,
-      // Clear any previously entered cloud API key when switching to local Ollama
       apiKey: preset.requiresKey ? prev.apiKey : '',
     }));
     setActiveHint(preset.hint);
@@ -195,6 +209,7 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
 
     onSave({
       ...draft,
+      theme: settings.theme,
       apiBaseUrl: normalizeBaseUrlInput(draft.apiBaseUrl),
       apiKey: draft.apiKey.trim(),
       model: draft.model.trim(),
@@ -223,22 +238,22 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
       role="dialog"
       aria-modal="true"
       aria-label="砚台与模型设置"
-      className="fixed inset-0 z-30 flex justify-end bg-[#2b2926]/18"
+      className="fixed inset-0 z-30 flex justify-end bg-[var(--backdrop-drawer)]"
       onClick={requestClose}
     >
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l border-[#2b2926]/12 bg-[#faf7f0] px-7 py-8 outline-none sm:px-9 sm:py-10"
+        className="flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l border-[var(--paper-edge)] bg-[var(--paper-surface)] px-7 py-8 outline-none sm:px-9 sm:py-10"
         onClick={(e) => e.stopPropagation()}
       >
         <form onSubmit={handleSubmit} noValidate className="space-y-8">
-          <div className="flex items-center justify-between border-b border-[#2b2926]/10 pb-3">
-            <h2 className="text-base font-normal tracking-[0.26em] text-[#2b2926]">设 置</h2>
+          <div className="flex items-center justify-between border-b border-[var(--paper-edge)] pb-3">
+            <h2 className="text-base font-normal tracking-[0.26em] text-[var(--ink)]">设 置</h2>
             <button
               type="button"
               onClick={requestClose}
-              className="-mr-2 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-2 text-xs tracking-[0.2em] text-[#575148] transition-colors hover:text-[#2b2926]"
+              className="-mr-2 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-2 text-xs tracking-[0.2em] text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
             >
               关闭
             </button>
@@ -247,7 +262,7 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
           {confirmDiscard && (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 border border-[#94342b]/30 bg-[#fdebeb]/75 px-3.5 py-3 text-xs text-[#2b2926]"
+              className="flex flex-wrap items-center justify-between gap-3 border border-[var(--status-err-border)] bg-[var(--status-err-bg)] px-3.5 py-3 text-xs text-[var(--ink)]"
             >
               <span>尚有未落定的改动，是否保存？</span>
               <div className="flex items-center gap-3">
@@ -256,14 +271,14 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
                   onClick={() => {
                     commitSave();
                   }}
-                  className="cursor-pointer border border-[#94342b] bg-[#94342b] px-2.5 py-1 text-xs tracking-[0.12em] text-[#faf7f0]"
+                  className="cursor-pointer border border-[var(--seal)] bg-[var(--seal)] px-2.5 py-1 text-xs tracking-[0.12em] text-[var(--seal-on)]"
                 >
                   保存离开
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="cursor-pointer px-1.5 py-1 text-xs text-[#575148] underline underline-offset-4 hover:text-[#2b2926]"
+                  className="cursor-pointer px-1.5 py-1 text-xs text-[var(--ink-secondary)] underline underline-offset-4 hover:text-[var(--ink)]"
                 >
                   放弃改动
                 </button>
@@ -271,29 +286,73 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
             </div>
           )}
 
+          {/* Paper Theme Selector (纸境) — instant live switching */}
+          <section className="space-y-3 border-b border-[var(--paper-edge)] pb-7">
+            <div className="flex items-baseline justify-between">
+              <h3 className="text-sm font-normal tracking-[0.18em] text-[var(--ink)]">纸 境</h3>
+              <span className="text-xs text-[var(--ink-muted)]">点击即时生效</span>
+            </div>
+
+            <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="选择纸境皮肤">
+              {PAPER_THEMES.map((item) => {
+                const selected = settings.theme === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => onThemeChange(item.id)}
+                    className={[
+                      'flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1.5 border px-2 py-2.5 transition-colors',
+                      selected
+                        ? 'border-[var(--seal)] bg-[var(--paper-tint)]'
+                        : 'border-[var(--paper-edge)] bg-[var(--paper)] hover:border-[var(--paper-edge-strong)]',
+                    ].join(' ')}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex h-6 w-6 items-center justify-center rounded-xs border text-[10px]"
+                      style={{
+                        backgroundColor: item.paperColor,
+                        borderColor: item.sealColor,
+                        color: item.sealColor,
+                      }}
+                    >
+                      忘
+                    </span>
+                    <span className="text-xs tracking-[0.14em] text-[var(--ink)]">
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
           {/* BYOK Section */}
           <section className="space-y-5">
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className="text-sm font-normal tracking-[0.18em] text-[#2b2926]">风化模型</h3>
+              <h3 className="text-sm font-normal tracking-[0.18em] text-[var(--ink)]">风化模型</h3>
               {hasAnyProviderInput && (
                 <button
                   type="button"
                   onClick={clearProviderConfig}
-                  className="cursor-pointer text-xs tracking-[0.08em] text-[#6b6459] underline decoration-[#6b6459]/40 underline-offset-4 transition-colors hover:text-[#2b2926]"
+                  className="cursor-pointer text-xs tracking-[0.08em] text-[var(--ink-muted)] underline decoration-[var(--paper-edge-strong)] underline-offset-4 transition-colors hover:text-[var(--ink)]"
                 >
                   恢复本地风化
                 </button>
               )}
             </div>
 
-            <p className="text-xs leading-relaxed text-[#6b6459]">
-              支持 OpenAI 兼容协议与 Claude (Anthropic) 协议；留空时自动以内置诗意算法代墨。
+            <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
+              支持 OpenAI 兼容协议与 Claude (Anthropic) 协议；留空时自动以内置 96 句庄子山水残言代墨。
             </p>
 
             {/* Provider presets grouped cleanly into Local/Global & China providers */}
             <div className="space-y-3" role="group" aria-label="常用模型预设">
               <div className="space-y-1.5">
-                <span className="block text-[11px] tracking-[0.14em] text-[#6b6459]">
+                <span className="block text-[11px] tracking-[0.14em] text-[var(--ink-muted)]">
                   本地与国际
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -308,8 +367,8 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
                         className={[
                           'min-h-9 cursor-pointer border px-3 py-1 text-xs tracking-[0.08em] transition-colors',
                           selected
-                            ? 'border-[#2b2926] bg-[#2b2926] text-[#faf7f0]'
-                            : 'border-[#2b2926]/16 bg-[#f6f2e9] text-[#575148] hover:border-[#2b2926]/45 hover:text-[#2b2926]',
+                            ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--paper-surface)]'
+                            : 'border-[var(--paper-edge)] bg-[var(--paper)] text-[var(--ink-secondary)] hover:border-[var(--paper-edge-strong)] hover:text-[var(--ink)]',
                         ].join(' ')}
                       >
                         {preset.label}
@@ -320,7 +379,7 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
               </div>
 
               <div className="space-y-1.5">
-                <span className="block text-[11px] tracking-[0.14em] text-[#6b6459]">
+                <span className="block text-[11px] tracking-[0.14em] text-[var(--ink-muted)]">
                   国内常见厂商
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -335,8 +394,8 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
                         className={[
                           'min-h-9 cursor-pointer border px-3 py-1 text-xs tracking-[0.08em] transition-colors',
                           selected
-                            ? 'border-[#2b2926] bg-[#2b2926] text-[#faf7f0]'
-                            : 'border-[#2b2926]/16 bg-[#f6f2e9] text-[#575148] hover:border-[#2b2926]/45 hover:text-[#2b2926]',
+                            ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--paper-surface)]'
+                            : 'border-[var(--paper-edge)] bg-[var(--paper)] text-[var(--ink-secondary)] hover:border-[var(--paper-edge-strong)] hover:text-[var(--ink)]',
                         ].join(' ')}
                       >
                         {preset.label}
@@ -348,19 +407,19 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
             </div>
 
             {activeHint && (
-              <p className="bg-[#eee8da]/75 px-3.5 py-2.5 text-xs leading-relaxed text-[#575148]">
+              <p className="bg-[var(--paper-tint)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
                 {activeHint}
               </p>
             )}
 
             {/* Protocol selector */}
             <div>
-              <span className="flex items-baseline justify-between text-xs text-[#2b2926]">
+              <span className="flex items-baseline justify-between text-xs text-[var(--ink)]">
                 <span className="tracking-[0.12em]">接口协议</span>
-                <span className="font-mono-meta text-[11px] text-[#6b6459]">Protocol</span>
+                <span className="font-mono-meta text-[11px] text-[var(--ink-muted)]">Protocol</span>
               </span>
               <div
-                className="mt-1.5 grid grid-cols-2 border border-[#2b2926]/18 bg-[#f6f2e9]/80"
+                className="mt-1.5 grid grid-cols-2 border border-[var(--paper-edge-strong)] bg-[var(--paper)]"
                 role="group"
                 aria-label="接口协议"
               >
@@ -371,8 +430,8 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
                   className={[
                     'min-h-9 cursor-pointer px-3 py-1.5 text-xs tracking-[0.08em] transition-colors',
                     draft.apiProtocol === 'openai'
-                      ? 'bg-[#2b2926] text-[#faf7f0]'
-                      : 'text-[#575148] hover:text-[#2b2926]',
+                      ? 'bg-[var(--ink)] text-[var(--paper-surface)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]',
                   ].join(' ')}
                 >
                   OpenAI 兼容
@@ -382,10 +441,10 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
                   aria-pressed={draft.apiProtocol === 'anthropic'}
                   onClick={() => handleProtocolChange('anthropic')}
                   className={[
-                    'min-h-9 cursor-pointer border-l border-[#2b2926]/18 px-3 py-1.5 text-xs tracking-[0.08em] transition-colors',
+                    'min-h-9 cursor-pointer border-l border-[var(--paper-edge-strong)] px-3 py-1.5 text-xs tracking-[0.08em] transition-colors',
                     draft.apiProtocol === 'anthropic'
-                      ? 'bg-[#2b2926] text-[#faf7f0]'
-                      : 'text-[#575148] hover:text-[#2b2926]',
+                      ? 'bg-[var(--ink)] text-[var(--paper-surface)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]',
                   ].join(' ')}
                 >
                   Claude (Anthropic)
@@ -395,9 +454,9 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
 
             <div className="space-y-4">
               <label className="block">
-                <span className="flex items-baseline justify-between text-xs text-[#2b2926]">
+                <span className="flex items-baseline justify-between text-xs text-[var(--ink)]">
                   <span className="tracking-[0.12em]">接口地址</span>
-                  <span className="font-mono-meta text-[11px] text-[#6b6459]">Base URL</span>
+                  <span className="font-mono-meta text-[11px] text-[var(--ink-muted)]">Base URL</span>
                 </span>
                 <input
                   type="text"
@@ -413,19 +472,19 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
                   placeholder={
                     isAnthropic ? 'https://api.anthropic.com/v1' : 'http://localhost:11434/v1'
                   }
-                  className="font-mono-meta mt-1.5 w-full border border-[#2b2926]/18 bg-[#f6f2e9]/80 px-3 py-2.5 text-xs text-[#2b2926] placeholder:text-[#6b6459] focus:border-[#2b2926]/55"
+                  className="font-mono-meta mt-1.5 w-full border border-[var(--paper-edge-strong)] bg-[var(--paper)] px-3 py-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)]"
                 />
                 {urlError && (
-                  <span role="alert" className="mt-1.5 block text-xs text-[#94342b]">
+                  <span role="alert" className="mt-1.5 block text-xs text-[var(--status-err-text)]">
                     {urlError}
                   </span>
                 )}
               </label>
 
               <label className="block">
-                <span className="flex items-baseline justify-between text-xs text-[#2b2926]">
+                <span className="flex items-baseline justify-between text-xs text-[var(--ink)]">
                   <span className="tracking-[0.12em]">访问密钥</span>
-                  <span className="font-mono-meta text-[11px] text-[#6b6459]">
+                  <span className="font-mono-meta text-[11px] text-[var(--ink-muted)]">
                     API Key · 本地可留空
                   </span>
                 </span>
@@ -438,17 +497,17 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
                   }}
                   placeholder={isAnthropic ? 'sk-ant-...' : 'sk-...'}
                   autoComplete="off"
-                  className="font-mono-meta mt-1.5 w-full border border-[#2b2926]/18 bg-[#f6f2e9]/80 px-3 py-2.5 text-xs text-[#2b2926] placeholder:text-[#6b6459] focus:border-[#2b2926]/55"
+                  className="font-mono-meta mt-1.5 w-full border border-[var(--paper-edge-strong)] bg-[var(--paper)] px-3 py-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)]"
                 />
               </label>
 
               {/* Model input + Load & Select Models */}
               <div className="space-y-2">
-                <div className="flex items-baseline justify-between text-xs text-[#2b2926]">
+                <div className="flex items-baseline justify-between text-xs text-[var(--ink)]">
                   <label htmlFor="lethe-model-input" className="tracking-[0.12em]">
                     模型名称
                   </label>
-                  <span className="font-mono-meta text-[11px] text-[#6b6459]">Model</span>
+                  <span className="font-mono-meta text-[11px] text-[var(--ink-muted)]">Model</span>
                 </div>
 
                 <div className="flex items-stretch gap-2">
@@ -461,13 +520,13 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
                       setConfirmDiscard(false);
                     }}
                     placeholder={isAnthropic ? 'claude-haiku-4-5' : 'qwen2.5:7b 或 gpt-4o-mini'}
-                    className="font-mono-meta min-w-0 flex-1 border border-[#2b2926]/18 bg-[#f6f2e9]/80 px-3 py-2.5 text-xs text-[#2b2926] placeholder:text-[#6b6459] focus:border-[#2b2926]/55"
+                    className="font-mono-meta min-w-0 flex-1 border border-[var(--paper-edge-strong)] bg-[var(--paper)] px-3 py-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink)]"
                   />
                   <button
                     type="button"
                     onClick={() => void handleLoadModels()}
                     disabled={loadingModels}
-                    className="min-h-10 shrink-0 cursor-pointer border border-[#2b2926]/24 bg-[#f6f2e9] px-3 py-2 text-xs tracking-[0.1em] text-[#2b2926] transition-colors hover:border-[#2b2926]/55 hover:bg-[#eee8da] disabled:opacity-45"
+                    className="min-h-10 shrink-0 cursor-pointer border border-[var(--paper-edge-strong)] bg-[var(--paper)] px-3 py-2 text-xs tracking-[0.1em] text-[var(--ink)] transition-colors hover:bg-[var(--paper-tint)] disabled:opacity-45"
                   >
                     {loadingModels ? '加载中…' : '加载模型'}
                   </button>
@@ -485,7 +544,7 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
                           setConfirmDiscard(false);
                         }
                       }}
-                      className="font-mono-meta w-full cursor-pointer border border-[#2b2926]/22 bg-[#f6f2e9] px-3 py-2.5 text-xs text-[#2b2926] focus:border-[#2b2926]/55"
+                      className="font-mono-meta w-full cursor-pointer border border-[var(--paper-edge-strong)] bg-[var(--paper)] px-3 py-2.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]"
                     >
                       {!selectedModelInList && (
                         <option value="">— 从已加载的 {availableModels.length} 个模型中选择 —</option>
@@ -505,7 +564,9 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
                     aria-live="polite"
                     className={[
                       'text-xs leading-relaxed',
-                      modelsFeedback.ok ? 'text-[#264d2a]' : 'text-[#94342b]',
+                      modelsFeedback.ok
+                        ? 'text-[var(--status-ok-text)]'
+                        : 'text-[var(--status-err-text)]',
                     ].join(' ')}
                   >
                     {modelsFeedback.message}
@@ -515,7 +576,7 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
             </div>
 
             <div className="flex items-center justify-between gap-3 pt-1">
-              <span className="text-xs text-[#6b6459]">
+              <span className="text-xs text-[var(--ink-muted)]">
                 {configured
                   ? `状态：优先调用 ${isAnthropic ? 'Claude' : 'OpenAI 兼容'} 模型`
                   : '状态：本地诗意算法代墨'}
@@ -524,7 +585,7 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
                 type="button"
                 onClick={() => void handleTest()}
                 disabled={testing}
-                className="min-h-10 shrink-0 cursor-pointer border border-[#2b2926]/28 px-3.5 py-1.5 text-xs tracking-[0.16em] text-[#2b2926] transition-colors hover:bg-[#2b2926] hover:text-[#faf7f0] disabled:opacity-45"
+                className="min-h-10 shrink-0 cursor-pointer border border-[var(--paper-edge-strong)] px-3.5 py-1.5 text-xs tracking-[0.16em] text-[var(--ink)] transition-colors hover:bg-[var(--ink)] hover:text-[var(--paper-surface)] disabled:opacity-45"
               >
                 {testing ? '试墨中…' : '试墨测通'}
               </button>
@@ -537,32 +598,34 @@ export function SettingsDrawer({ open, settings, onSave, onClose }: SettingsDraw
                 className={[
                   'border px-3.5 py-2.5 text-xs leading-relaxed',
                   testResult.ok
-                    ? 'border-[#2e5b32]/30 bg-[#edf3ec]/80 text-[#264d2a]'
-                    : 'border-[#94342b]/30 bg-[#fdebeb]/80 text-[#94342b]',
+                    ? 'border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-text)]'
+                    : 'border-[var(--status-err-border)] bg-[var(--status-err-bg)] text-[var(--status-err-text)]',
                 ].join(' ')}
               >
                 <p>{testResult.message}</p>
                 {testResult.ok && isDirty && (
-                  <p className="mt-1 text-[#575148]">配置尚未落定，请点击下方「落定保存」生效。</p>
+                  <p className="mt-1 text-[var(--ink-secondary)]">
+                    配置尚未落定，请点击下方「落定保存」生效。
+                  </p>
                 )}
               </div>
             )}
           </section>
 
-          <div className="flex items-center justify-end gap-4 border-t border-[#2b2926]/10 pt-5">
+          <div className="flex items-center justify-end gap-4 border-t border-[var(--paper-edge)] pt-5">
             {isDirty && (
-              <span className="text-xs tracking-[0.1em] text-[#94342b]">有未保存改动</span>
+              <span className="text-xs tracking-[0.1em] text-[var(--seal)]">有未保存改动</span>
             )}
             <button
               type="submit"
-              className="min-h-10 cursor-pointer border border-[#94342b] bg-[#94342b] px-5 py-2 text-xs tracking-[0.24em] text-[#faf7f0] transition-colors hover:bg-[#7b2921] active:scale-[0.98]"
+              className="min-h-10 cursor-pointer border border-[var(--seal)] bg-[var(--seal)] px-5 py-2 text-xs tracking-[0.24em] text-[var(--seal-on)] transition-colors hover:bg-[var(--seal-hover)] active:scale-[0.98]"
             >
               落定保存
             </button>
           </div>
         </form>
 
-        <footer className="mt-10 border-t border-[#2b2926]/10 pt-5 text-xs leading-relaxed text-[#6b6459]">
+        <footer className="mt-10 border-t border-[var(--paper-edge)] pt-5 text-xs leading-relaxed text-[var(--ink-muted)]">
           所有文字与密钥仅存放于当前浏览器的本地存储中。不设云端服务器，不保留历史版本；换设备或清理浏览器缓存即不可逆消失。
         </footer>
       </div>

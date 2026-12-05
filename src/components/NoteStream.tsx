@@ -15,7 +15,6 @@ interface NoteStreamProps {
 }
 
 function EvaporatedMark({ seed }: { seed: number }) {
-  // Subtle organic blank-space geometric trace derived deterministically from note.seed
   const widthPct = 34 + Math.round(seed * 34);
   const offsetPct = Math.round(((seed * 17) % 1) * 18);
   const curveY = 8 + Math.round(seed * 6);
@@ -29,7 +28,7 @@ function EvaporatedMark({ seed }: { seed: number }) {
       <div className="flex flex-col gap-3" style={{ width: `${widthPct}%`, minWidth: '160px' }}>
         <svg
           viewBox="0 0 180 18"
-          className="h-3.5 w-full overflow-visible text-[#575148]/22"
+          className="h-3.5 w-full overflow-visible text-[var(--ink-trace)]"
           fill="none"
         >
           <path
@@ -40,7 +39,7 @@ function EvaporatedMark({ seed }: { seed: number }) {
             strokeDasharray="2 7"
           />
         </svg>
-        <div className="h-1.5 w-3/5 rounded-xs bg-[#575148]/[0.07]" />
+        <div className="h-1.5 w-3/5 rounded-xs bg-[var(--ink-trace-fill)]" />
       </div>
     </div>
   );
@@ -80,7 +79,6 @@ export function NoteStream({
   onForceCollapse,
   onReturnToWrite,
 }: NoteStreamProps) {
-  // Per-note inline dissolution state when user attempts to copy directly from the stream
   const [dissolvingSnapshots, setDissolvingSnapshots] = useState<Record<string, string>>({});
   const [emergingIds, setEmergingIds] = useState<Record<string, boolean>>({});
   const [whispers, setWhispers] = useState<Record<string, string>>({});
@@ -156,7 +154,6 @@ export function NoteStream({
     [onForceCollapse],
   );
 
-  // Document-level capture so native mobile WebView Copy menu on list text is 100% intercepted
   useEffect(() => {
     if (modalOpen) {
       return undefined;
@@ -176,7 +173,6 @@ export function NoteStream({
         if (fromStart) targetIds.add(fromStart);
         if (fromEnd) targetIds.add(fromEnd);
 
-        // If selection spans multiple articles, catch every intersected note
         document.querySelectorAll<HTMLElement>('article[data-note-id]').forEach((el) => {
           try {
             if (range.intersectsNode(el)) {
@@ -216,11 +212,11 @@ export function NoteStream({
   if (notes.length === 0) {
     return (
       <main className="relative z-10 flex min-h-[calc(100dvh-5rem)] flex-col items-center justify-center px-6">
-        <p className="text-base tracking-[0.2em] text-[#575148]">纸上无痕，水中无影</p>
+        <p className="text-base tracking-[0.2em] text-[var(--ink-secondary)]">纸上无痕，水中无影</p>
         <button
           type="button"
           onClick={onReturnToWrite}
-          className="mt-6 inline-flex min-h-11 cursor-pointer items-center border-b border-[#575148]/35 px-2 text-xs tracking-[0.25em] text-[#575148] transition-colors hover:border-[#2b2926] hover:text-[#2b2926]"
+          className="mt-6 inline-flex min-h-11 cursor-pointer items-center border-b border-[var(--paper-edge-strong)] px-2 text-xs tracking-[0.25em] text-[var(--ink-secondary)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
         >
           回到案前
         </button>
@@ -230,7 +226,7 @@ export function NoteStream({
 
   return (
     <main className="relative z-10 mx-auto w-full max-w-2xl px-6 pb-28 pt-8 sm:px-10">
-      <div className="divide-y divide-[#2b2926]/[0.09]">
+      <div className="divide-y divide-[var(--paper-edge)]">
         {notes.map((note) => {
           const isWeathering = activeWeatheringIds.has(note.id);
           const isDissolving = Boolean(dissolvingSnapshots[note.id]);
@@ -283,18 +279,22 @@ export function NoteStream({
                 type="button"
                 disabled={isDissolving}
                 onClick={() => onOpenNote(note)}
-                className="group block w-full min-w-0 cursor-pointer overflow-hidden rounded-xs py-1.5 text-left transition-colors hover:bg-[#eee8da]/40 disabled:cursor-default"
+                className="group block w-full min-w-0 cursor-pointer overflow-hidden rounded-xs py-1.5 text-left transition-colors hover:bg-[var(--paper-hover)] disabled:cursor-default"
               >
-                <div className="mb-2.5 flex items-center justify-between gap-3 text-xs tracking-[0.16em] text-[#6b6459]">
-                  <span className={whisper ? 'text-[#94342b]' : undefined} role={whisper ? 'status' : undefined} aria-live={whisper ? 'polite' : undefined}>
+                <div className="mb-2.5 flex items-center justify-between gap-3 text-xs tracking-[0.16em] text-[var(--ink-muted)]">
+                  <span
+                    className={whisper ? 'text-[var(--seal)]' : undefined}
+                    role={whisper ? 'status' : undefined}
+                    aria-live={whisper ? 'polite' : undefined}
+                  >
                     {whisper ?? ageLabel}
                   </span>
                   {statusLabel && !isDissolving && (
                     <span
                       className={
                         isWeathering
-                          ? 'animate-ink-breathe text-[#94342b]'
-                          : 'text-[#6b6459]'
+                          ? 'animate-ink-breathe text-[var(--seal)]'
+                          : 'text-[var(--ink-muted)]'
                       }
                     >
                       {statusLabel}
@@ -307,16 +307,16 @@ export function NoteStream({
                   className={[
                     'break-words [overflow-wrap:anywhere] transition-opacity duration-300',
                     isDissolving
-                      ? 'animate-ink-dissolve select-none text-[1.03rem] leading-[2] tracking-[0.04em] text-[#2b2926]'
+                      ? 'animate-ink-dissolve select-none text-[1.03rem] leading-[2] tracking-[0.04em] text-[var(--ink)]'
                       : isEmerging
-                        ? 'animate-ink-emerge py-3 text-center text-[1.1rem] leading-[2.25] tracking-[0.24em] text-[#2b2926]'
+                        ? 'animate-ink-emerge py-3 text-center text-[1.1rem] leading-[2.25] tracking-[0.24em] text-[var(--ink)]'
                         : [
                             'opacity-[var(--ink-opacity)] group-hover:opacity-100',
                             note.stage === 3
-                              ? 'py-3 text-center text-[1.1rem] leading-[2.25] tracking-[0.24em] text-[#2b2926]'
+                              ? 'py-3 text-center text-[1.1rem] leading-[2.25] tracking-[0.24em] text-[var(--ink)]'
                               : note.stage === 2
-                                ? 'text-[1.03rem] leading-[2.15] tracking-[0.06em] text-[#46423b]'
-                                : 'text-[1.03rem] leading-[2] tracking-[0.04em] text-[#2b2926]',
+                                ? 'text-[1.03rem] leading-[2.15] tracking-[0.06em] text-[var(--ink-stage2)]'
+                                : 'text-[1.03rem] leading-[2] tracking-[0.04em] text-[var(--ink)]',
                             isWeathering ? 'animate-ink-breathe' : '',
                           ].join(' '),
                   ].join(' ')}

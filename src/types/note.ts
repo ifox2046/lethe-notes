@@ -4,6 +4,8 @@ export type VaporizeReason = 'time' | 'obsession' | 'flashback';
 
 export type ApiProtocol = 'openai' | 'anthropic';
 
+export type PaperTheme = 'xuan' | 'ink' | 'bamboo' | 'antique';
+
 export interface NoteRecord {
   id: string;
   /** Note text. Permanently emptied ("") upon reaching Stage 4. No history is ever retained. */
@@ -18,6 +20,7 @@ export interface NoteRecord {
 }
 
 export interface LetheSettings {
+  theme: PaperTheme;
   apiProtocol: ApiProtocol;
   apiBaseUrl: string;
   apiKey: string;
@@ -27,8 +30,6 @@ export interface LetheSettings {
   debugTimeOffsetMs: number;
   /**
    * Wall-clock timestamp when debugMode was enabled.
-   * Ensures pre-existing real notes accumulate time before this point at the normal day rate
-   * instead of being instantaneously vaporized when toggling Debug Mode on.
    */
   debugStartedAt: number | null;
 }

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { LetheSettings, NoteRecord } from './types/note';
+import type { LetheSettings, NoteRecord, PaperTheme } from './types/note';
 import { createNote, getAllNotes, incrementViewCount } from './lib/db';
 import { getEffectiveNow, pickFlashbackCandidate } from './lib/entropy';
 import { loadSettings, saveSettings } from './lib/settings';
+import { applyPaperTheme } from './lib/theme';
 import {
   evaporateFromFlashback,
   forceCollapseToStage3,
@@ -44,6 +45,11 @@ export default function App() {
   const notesRef = useRef<NoteRecord[]>([]);
   notesRef.current = notes;
   const flashbackCheckedRef = useRef(false);
+
+  // Keep DOM theme + mobile status bar synchronized with settings.theme
+  useEffect(() => {
+    applyPaperTheme(settings.theme);
+  }, [settings.theme]);
 
   const handleDraftChange = useCallback((value: string) => {
     setDraft(value);
@@ -164,7 +170,17 @@ export default function App() {
 
   const handleForceCollapse = useCallback(
     async (note: NoteRecord): Promise<NoteRecord> => {
-      const collapsed = await forceCollapseToStage3(note, settings, {}, handleByokFallback);
+      const usedStage3Fragments = new Set(
+        notesRef.current
+          .filter((n) => n.stage === 3 && n.content.trim())
+          .map((n) => n.content.trim()),
+      );
+      const collapsed = await forceCollapseToStage3(
+        note,
+        settings,
+        { usedStage3Fragments },
+        handleByokFallback,
+      );
       upsertNoteInState(collapsed);
       return collapsed;
     },
@@ -183,6 +199,14 @@ export default function App() {
     [settings, upsertNoteInState, activeNoteId],
   );
 
+  const handleThemeChange = useCallback((theme: PaperTheme) => {
+    setSettings((prev) => {
+      const next: LetheSettings = { ...prev, theme };
+      saveSettings(next);
+      return next;
+    });
+  }, []);
+
   function handleSaveSettings(next: LetheSettings) {
     setByokFallbackNotice(false);
     setSettings(next);
@@ -192,12 +216,12 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-dvh overflow-x-hidden bg-[#f6f2e9] text-[#2b2926]">
+    <div className="relative min-h-dvh overflow-x-hidden bg-[var(--paper)] text-[var(--ink)] transition-colors duration-300">
       <div className="xuan-paper-ambient" aria-hidden="true" />
 
       {/* Minimalist floating header aligned strictly to the main max-w-2xl editorial axis */}
-      <header className="relative z-20 mx-auto flex h-20 w-full max-w-2xl items-center justify-between border-b border-[#2b2926]/[0.07] px-6 sm:px-10">
-        <span className="select-none text-sm tracking-[0.34em] text-[#575148]">忘川</span>
+      <header className="relative z-20 mx-auto flex h-20 w-full max-w-2xl items-center justify-between border-b border-[var(--paper-edge)] px-6 sm:px-10">
+        <span className="select-none text-sm tracking-[0.34em] text-[var(--ink-secondary)]">忘川</span>
 
         <nav aria-label="主导航" className="flex items-center gap-2 text-xs tracking-[0.22em] sm:gap-4">
           <button
@@ -207,15 +231,15 @@ export default function App() {
             className={[
               'relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-2 transition-colors',
               view === 'write'
-                ? 'text-[#2b2926]'
-                : 'text-[#575148] hover:text-[#2b2926]',
+                ? 'text-[var(--ink)]'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]',
             ].join(' ')}
           >
             <span>落笔</span>
             {view === 'write' && (
               <span
                 aria-hidden="true"
-                className="absolute bottom-2.5 left-2.5 right-2.5 h-[1.5px] bg-[#94342b]"
+                className="absolute bottom-2.5 left-2.5 right-2.5 h-[1.5px] bg-[var(--seal)]"
               />
             )}
           </button>
@@ -227,15 +251,15 @@ export default function App() {
             className={[
               'relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-2 transition-colors',
               view === 'stream'
-                ? 'text-[#2b2926]'
-                : 'text-[#575148] hover:text-[#2b2926]',
+                ? 'text-[var(--ink)]'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]',
             ].join(' ')}
           >
             <span>过往</span>
             {view === 'stream' && (
               <span
                 aria-hidden="true"
-                className="absolute bottom-2.5 left-2.5 right-2.5 h-[1.5px] bg-[#94342b]"
+                className="absolute bottom-2.5 left-2.5 right-2.5 h-[1.5px] bg-[var(--seal)]"
               />
             )}
           </button>
@@ -243,7 +267,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
-            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-2 text-[#575148] transition-colors hover:text-[#2b2926]"
+            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-2 text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
           >
             设置
           </button>
@@ -255,21 +279,21 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="relative z-20 mx-auto mt-4 flex w-full max-w-2xl flex-wrap items-center justify-between gap-2 px-6 text-xs text-[#575148] sm:px-10"
+          className="relative z-20 mx-auto mt-4 flex w-full max-w-2xl flex-wrap items-center justify-between gap-2 px-6 text-xs text-[var(--ink-secondary)] sm:px-10"
         >
           <span>所配模型暂未连通，已以本地诗意算法代墨。</span>
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="cursor-pointer text-[#94342b] underline underline-offset-4 hover:text-[#6f211a]"
+              className="cursor-pointer text-[var(--seal)] underline underline-offset-4 hover:text-[var(--seal-hover)]"
             >
               检查设置
             </button>
             <button
               type="button"
               onClick={() => setByokFallbackNotice(false)}
-              className="cursor-pointer text-[#575148] hover:text-[#2b2926]"
+              className="cursor-pointer text-[var(--ink-secondary)] hover:text-[var(--ink)]"
             >
               知晓
             </button>
@@ -318,6 +342,7 @@ export default function App() {
       <SettingsDrawer
         open={settingsOpen}
         settings={settings}
+        onThemeChange={handleThemeChange}
         onSave={handleSaveSettings}
         onClose={() => setSettingsOpen(false)}
       />

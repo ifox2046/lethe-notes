@@ -1,21 +1,161 @@
 @import "tailwindcss";
 
-:root {
-  /* Xuan paper palette calibrated for WCAG AA (>= 5.2:1 on all interactive & helper ink) */
+/* ==========================================================================
+   Paper Themes (纸境) — all interactive & helper inks calibrated >= 5.2:1 AA
+   ========================================================================== */
+
+:root,
+:root[data-theme='xuan'] {
   --paper: #f6f2e9;
   --paper-surface: #faf7f0;
   --paper-tint: #eee8da;
+  --paper-badge: rgba(244, 238, 226, 0.88);
   --paper-edge: rgba(43, 41, 38, 0.11);
-  --ink: #2b2926;           /* ~12.9:1 on #f6f2e9 */
-  --ink-secondary: #575148; /* ~6.9:1 on #f6f2e9 */
-  --ink-muted: #6b6459;     /* ~5.23:1 on #f6f2e9 */
-  --ink-stage2: #46423b;    /* slightly cooler weathered ink */
-  --seal: #94342b;          /* ~7.1:1 on #f6f2e9 */
-  --seal-soft: rgba(148, 52, 43, 0.08);
+  --paper-edge-strong: rgba(43, 41, 38, 0.24);
+  --paper-hover: rgba(238, 232, 218, 0.45);
+  --ink: #2b2926;
+  --ink-secondary: #575148;
+  --ink-muted: #6b6459;
+  --ink-stage2: #46423b;
+  --ink-dust: rgba(43, 41, 38, 0.45);
+  --ink-trace: rgba(87, 81, 72, 0.24);
+  --ink-trace-fill: rgba(87, 81, 72, 0.08);
+  --seal: #94342b;
+  --seal-hover: #7b2921;
+  --seal-on: #faf7f0;
+  --seal-ring: rgba(148, 52, 43, 0.78);
+  --selection-bg: rgba(148, 52, 43, 0.14);
+  --backdrop-modal: rgba(246, 242, 233, 0.92);
+  --backdrop-drawer: rgba(43, 41, 38, 0.18);
+  --scrollbar-thumb: rgba(87, 81, 72, 0.24);
+  --scrollbar-thumb-hover: rgba(87, 81, 72, 0.42);
+  --status-ok-bg: rgba(237, 243, 236, 0.85);
+  --status-ok-border: rgba(46, 91, 50, 0.3);
+  --status-ok-text: #264d2a;
+  --status-err-bg: rgba(253, 235, 235, 0.85);
+  --status-err-border: rgba(148, 52, 43, 0.32);
+  --status-err-text: #94342b;
+  --ambient-top: rgba(255, 253, 248, 0.72);
+  --ambient-bottom: rgba(226, 216, 198, 0.42);
+  --ambient-band-top: rgba(235, 226, 209, 0.22);
+  --ambient-band-bottom: rgba(235, 226, 209, 0.16);
+
   --font-serif-cn:
     'Noto Serif SC', 'Source Han Serif SC', 'Noto Serif CJK SC', 'Songti SC', 'STSong',
     'FangSong', Georgia, serif;
   --font-mono-meta: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'Consolas', monospace;
+}
+
+/* 夜宣 — 松烟暗色护眼 */
+:root[data-theme='ink'] {
+  color-scheme: dark;
+  --paper: #1c1a17;
+  --paper-surface: #24211d;
+  --paper-tint: #2d2924;
+  --paper-badge: rgba(36, 33, 29, 0.88);
+  --paper-edge: rgba(232, 225, 211, 0.12);
+  --paper-edge-strong: rgba(232, 225, 211, 0.26);
+  --paper-hover: rgba(232, 225, 211, 0.06);
+  --ink: #e8e1d3;
+  --ink-secondary: #b7aea0;
+  --ink-muted: #a69d8e;
+  --ink-stage2: #cfc7b8;
+  --ink-dust: rgba(232, 225, 211, 0.45);
+  --ink-trace: rgba(232, 225, 211, 0.22);
+  --ink-trace-fill: rgba(232, 225, 211, 0.08);
+  --seal: #dd7164;
+  --seal-hover: #ea8477;
+  --seal-on: #1c1a17;
+  --seal-ring: rgba(221, 113, 100, 0.82);
+  --selection-bg: rgba(221, 113, 100, 0.24);
+  --backdrop-modal: rgba(24, 22, 19, 0.92);
+  --backdrop-drawer: rgba(0, 0, 0, 0.46);
+  --scrollbar-thumb: rgba(183, 174, 160, 0.25);
+  --scrollbar-thumb-hover: rgba(183, 174, 160, 0.45);
+  --status-ok-bg: rgba(43, 66, 46, 0.55);
+  --status-ok-border: rgba(132, 189, 138, 0.35);
+  --status-ok-text: #a9d6ae;
+  --status-err-bg: rgba(94, 38, 33, 0.52);
+  --status-err-border: rgba(221, 113, 100, 0.42);
+  --status-err-text: #f09a90;
+  --ambient-top: rgba(54, 48, 41, 0.32);
+  --ambient-bottom: rgba(12, 11, 9, 0.52);
+  --ambient-band-top: rgba(45, 40, 34, 0.22);
+  --ambient-band-bottom: rgba(10, 9, 8, 0.28);
+}
+
+/* 竹青 — 淡青竹纸 */
+:root[data-theme='bamboo'] {
+  --paper: #edf2ec;
+  --paper-surface: #f4f8f3;
+  --paper-tint: #e1e9e0;
+  --paper-badge: rgba(237, 242, 236, 0.88);
+  --paper-edge: rgba(34, 42, 36, 0.11);
+  --paper-edge-strong: rgba(34, 42, 36, 0.24);
+  --paper-hover: rgba(215, 226, 214, 0.5);
+  --ink: #222a24;
+  --ink-secondary: #49574d;
+  --ink-muted: #58675c;
+  --ink-stage2: #3b473e;
+  --ink-dust: rgba(34, 42, 36, 0.42);
+  --ink-trace: rgba(73, 87, 77, 0.24);
+  --ink-trace-fill: rgba(73, 87, 77, 0.08);
+  --seal: #933830;
+  --seal-hover: #792b24;
+  --seal-on: #f4f8f3;
+  --seal-ring: rgba(147, 56, 48, 0.78);
+  --selection-bg: rgba(73, 87, 77, 0.16);
+  --backdrop-modal: rgba(237, 242, 236, 0.92);
+  --backdrop-drawer: rgba(34, 42, 36, 0.18);
+  --scrollbar-thumb: rgba(73, 87, 77, 0.24);
+  --scrollbar-thumb-hover: rgba(73, 87, 77, 0.42);
+  --status-ok-bg: rgba(224, 238, 224, 0.88);
+  --status-ok-border: rgba(42, 89, 49, 0.3);
+  --status-ok-text: #224a28;
+  --status-err-bg: rgba(252, 234, 234, 0.88);
+  --status-err-border: rgba(147, 56, 48, 0.32);
+  --status-err-text: #933830;
+  --ambient-top: rgba(248, 252, 247, 0.72);
+  --ambient-bottom: rgba(206, 219, 205, 0.42);
+  --ambient-band-top: rgba(218, 229, 217, 0.24);
+  --ambient-band-bottom: rgba(212, 224, 211, 0.18);
+}
+
+/* 旧笺 — 茶染古宣 */
+:root[data-theme='antique'] {
+  --paper: #efe5d2;
+  --paper-surface: #f5ecdc;
+  --paper-tint: #e5d7be;
+  --paper-badge: rgba(239, 229, 210, 0.88);
+  --paper-edge: rgba(46, 36, 27, 0.13);
+  --paper-edge-strong: rgba(46, 36, 27, 0.27);
+  --paper-hover: rgba(224, 209, 182, 0.5);
+  --ink: #2e241b;
+  --ink-secondary: #5a4b3d;
+  --ink-muted: #685848;
+  --ink-stage2: #483b2f;
+  --ink-dust: rgba(46, 36, 27, 0.44);
+  --ink-trace: rgba(90, 75, 61, 0.25);
+  --ink-trace-fill: rgba(90, 75, 61, 0.09);
+  --seal: #8f3127;
+  --seal-hover: #75251d;
+  --seal-on: #f5ecdc;
+  --seal-ring: rgba(143, 49, 39, 0.78);
+  --selection-bg: rgba(143, 49, 39, 0.15);
+  --backdrop-modal: rgba(239, 229, 210, 0.92);
+  --backdrop-drawer: rgba(46, 36, 27, 0.2);
+  --scrollbar-thumb: rgba(90, 75, 61, 0.26);
+  --scrollbar-thumb-hover: rgba(90, 75, 61, 0.45);
+  --status-ok-bg: rgba(232, 240, 228, 0.85);
+  --status-ok-border: rgba(46, 89, 50, 0.3);
+  --status-ok-text: #264d2a;
+  --status-err-bg: rgba(251, 232, 228, 0.86);
+  --status-err-border: rgba(143, 49, 39, 0.34);
+  --status-err-text: #8f3127;
+  --ambient-top: rgba(252, 246, 234, 0.65);
+  --ambient-bottom: rgba(215, 198, 170, 0.45);
+  --ambient-band-top: rgba(223, 208, 181, 0.26);
+  --ambient-band-bottom: rgba(216, 199, 171, 0.2);
 }
 
 * {
@@ -35,8 +175,9 @@ body,
   caret-color: var(--seal);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scrollbar-color: rgba(87, 81, 72, 0.28) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
   scrollbar-width: thin;
+  transition: background-color 260ms ease, color 260ms ease;
 }
 
 body {
@@ -46,7 +187,7 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
-/* Custom Xuan-paper scrollbars */
+/* Custom paper scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -57,24 +198,24 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(87, 81, 72, 0.22);
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(87, 81, 72, 0.4);
+  background: var(--scrollbar-thumb-hover);
 }
 
-/* Warm Xuan-paper layered ambient surface (no amateur noise filter) */
+/* Layered paper ambient surface */
 .xuan-paper-ambient {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(ellipse 78% 68% at 50% 34%, rgba(255, 253, 248, 0.72) 0%, rgba(246, 242, 233, 0) 70%),
-    radial-gradient(ellipse 115% 100% at 50% 100%, rgba(226, 216, 198, 0.42) 0%, rgba(246, 242, 233, 0) 62%),
-    linear-gradient(180deg, rgba(235, 226, 209, 0.22) 0%, rgba(246, 242, 233, 0) 14%, rgba(235, 226, 209, 0.16) 100%);
+    radial-gradient(ellipse 78% 68% at 50% 34%, var(--ambient-top) 0%, transparent 70%),
+    radial-gradient(ellipse 115% 100% at 50% 100%, var(--ambient-bottom) 0%, transparent 62%),
+    linear-gradient(180deg, var(--ambient-band-top) 0%, transparent 14%, var(--ambient-band-bottom) 100%);
 }
 
 .font-serif-cn {
@@ -87,8 +228,8 @@ body {
 }
 
 /* Unified cinnabar keyboard focus ring */
-:where(button, a, input, textarea, [tabindex]):focus-visible {
-  outline: 1.5px solid rgba(148, 52, 43, 0.78);
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 1.5px solid var(--seal-ring);
   outline-offset: 4px;
   border-radius: 2px;
 }
@@ -97,9 +238,8 @@ textarea.xuan-textarea:focus-visible {
   outline: none;
 }
 
-/* Subtle selection styling on Xuan paper */
 ::selection {
-  background: rgba(148, 52, 43, 0.14);
+  background: var(--selection-bg);
   color: var(--ink);
 }
 
@@ -174,7 +314,7 @@ textarea.xuan-textarea:focus-visible {
     transform: translateY(6px);
   }
   100% {
-    opacity: 0.86;
+    opacity: 0.88;
     filter: blur(0px);
     transform: translateY(0);
   }
