@@ -132,6 +132,23 @@ export function NoteReaderModal({
     return undefined;
   }, [note.viewCount, note.stage, triggerObsessionPenalty]);
 
+  // Document-level capture listener guarantees Android/iOS WebView native Copy menu always triggers penalty
+  useEffect(() => {
+    function handleDocumentCopyOrCut(e: ClipboardEvent) {
+      e.preventDefault();
+      e.clipboardData?.setData('text/plain', '');
+      window.getSelection()?.removeAllRanges();
+      void triggerObsessionPenalty('执念过重，试图留存之字已散');
+    }
+
+    document.addEventListener('copy', handleDocumentCopyOrCut, true);
+    document.addEventListener('cut', handleDocumentCopyOrCut, true);
+    return () => {
+      document.removeEventListener('copy', handleDocumentCopyOrCut, true);
+      document.removeEventListener('cut', handleDocumentCopyOrCut, true);
+    };
+  }, [triggerObsessionPenalty]);
+
   // Escape always closes freely (any in-flight collapse completes in background)
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -145,6 +162,7 @@ export function NoteReaderModal({
 
   function handleCopyOrCut(e: React.ClipboardEvent<HTMLDivElement>) {
     e.preventDefault();
+    e.clipboardData?.setData('text/plain', '');
     window.getSelection()?.removeAllRanges();
     void triggerObsessionPenalty('执念过重，试图留存之字已散');
   }

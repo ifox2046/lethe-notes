@@ -26,6 +26,16 @@ export function FlashbackNotice({
   return (
     <aside
       aria-label="余烬闪回残句"
+      onCopy={(e) => {
+        e.preventDefault();
+        e.clipboardData?.setData('text/plain', '');
+        window.getSelection()?.removeAllRanges();
+      }}
+      onCut={(e) => {
+        e.preventDefault();
+        e.clipboardData?.setData('text/plain', '');
+        window.getSelection()?.removeAllRanges();
+      }}
       className={[
         'fixed inset-x-4 z-20 border border-[#2b2926]/14 bg-[#faf7f0]/96 px-5 py-4 sm:inset-x-auto sm:left-8 sm:max-w-xs',
         elevated ? 'bottom-28 sm:bottom-16' : 'bottom-6 sm:bottom-8',

@@ -290,7 +290,9 @@ export default function App() {
           debugMode={false}
           debugStartedAt={null}
           activeWeatheringIds={activeWeatheringIds}
+          modalOpen={Boolean(activeNote && activeNote.stage < 4)}
           onOpenNote={(note) => void handleOpenNote(note)}
+          onForceCollapse={handleForceCollapse}
           onReturnToWrite={() => setView('write')}
         />
       )}
