@@ -1,0 +1,74 @@
+{
+  "name": "lethe-notes",
+  "private": true,
+  "version": "0.1.0",
+  "description": "忘川笔记 — 基于庄子「无用之用」与「坐忘」思想的反效率 AI 笔记应用",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "electron:start": "npm run build && electron .",
+    "electron:pack": "npm run build && electron-builder --win --dir",
+    "electron:dist": "npm run build && electron-builder --win",
+    "cap:sync": "npm run build && npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "build": {
+    "appId": "app.lethenotes.desktop",
+    "productName": "忘川笔记",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "LetheNotes-${version}-portable.exe"
+    },
+    "nsis": {
+      "artifactName": "LetheNotes-${version}-Setup.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/status-bar": "^9.0.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/cli": "^8.6.3",
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "fake-indexeddb": "^6.0.0",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^3.1.2"
+  }
+}
