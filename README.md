@@ -97,3 +97,9 @@ npm run electron:dist    # 打包 Windows 便携版 (.exe) 与安装程序 (Setu
   cd android
   ./gradlew assembleDebug
   ```
+
+---
+
+## 五、鸣谢
+
+感谢 [LINUX DO](https://linux.do) 社区的分享与讨论，本项目在开发与推广过程中受益良多。
