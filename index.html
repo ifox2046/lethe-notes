@@ -22,6 +22,14 @@
             antique: ['#efe5d2', '#2e241b'],
           };
           var t = parsed && map[parsed.theme] ? parsed.theme : 'xuan';
+          if (
+            parsed &&
+            parsed.autoNightMode &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+          ) {
+            t = 'ink';
+          }
           document.documentElement.dataset.theme = t;
           document.documentElement.style.backgroundColor = map[t][0];
           var meta = document.querySelector('meta[name="theme-color"]');

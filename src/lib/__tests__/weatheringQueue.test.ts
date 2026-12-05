@@ -11,6 +11,7 @@ import type { LetheSettings } from '../../types/note';
 
 const BASE_SETTINGS: LetheSettings = {
   theme: 'xuan',
+  autoNightMode: false,
   apiProtocol: 'openai',
   apiBaseUrl: '',
   apiKey: '',

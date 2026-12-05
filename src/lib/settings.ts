@@ -5,6 +5,7 @@ const STORAGE_KEY = 'lethe-notes-settings-v1';
 
 export const DEFAULT_SETTINGS: LetheSettings = {
   theme: 'xuan',
+  autoNightMode: false,
   apiProtocol: 'openai',
   apiBaseUrl: '',
   apiKey: '',
@@ -137,6 +138,7 @@ export function loadSettings(): LetheSettings {
 
     return {
       theme,
+      autoNightMode: Boolean(parsed.autoNightMode),
       apiProtocol,
       apiBaseUrl: typeof parsed.apiBaseUrl === 'string' ? parsed.apiBaseUrl : '',
       apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',

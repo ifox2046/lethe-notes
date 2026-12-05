@@ -21,6 +21,7 @@ export interface NoteRecord {
 
 export interface LetheSettings {
   theme: PaperTheme;
+  autoNightMode: boolean;
   apiProtocol: ApiProtocol;
   apiBaseUrl: string;
   apiKey: string;

@@ -3,7 +3,7 @@ import type { LetheSettings, NoteRecord, PaperTheme } from './types/note';
 import { createNote, getAllNotes, incrementViewCount } from './lib/db';
 import { getEffectiveNow, pickFlashbackCandidate } from './lib/entropy';
 import { loadSettings, saveSettings } from './lib/settings';
-import { applyPaperTheme } from './lib/theme';
+import { applyPaperTheme, resolveEffectiveTheme, systemPrefersDark } from './lib/theme';
 import {
   evaporateFromFlashback,
   forceCollapseToStage3,
@@ -41,15 +41,35 @@ export default function App() {
   const [activeWeatheringIds, setActiveWeatheringIds] = useState<Set<string>>(() => new Set());
   const [byokFallbackNotice, setByokFallbackNotice] = useState(false);
   const [clockNow, setClockNow] = useState<number>(() => Date.now());
+  const [prefersDark, setPrefersDark] = useState<boolean>(() => systemPrefersDark());
 
   const notesRef = useRef<NoteRecord[]>([]);
   notesRef.current = notes;
   const flashbackCheckedRef = useRef(false);
 
-  // Keep DOM theme + mobile status bar synchronized with settings.theme
+  // Track OS dark-mode changes live for autoNightMode
   useEffect(() => {
-    applyPaperTheme(settings.theme);
-  }, [settings.theme]);
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return undefined;
+    }
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      setPrefersDark(e.matches);
+    };
+    setPrefersDark(mq.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
+
+  const effectiveTheme = useMemo(
+    () => resolveEffectiveTheme(settings.theme, settings.autoNightMode, prefersDark),
+    [settings.theme, settings.autoNightMode, prefersDark],
+  );
+
+  // Keep DOM theme + mobile status bar synchronized with effectiveTheme
+  useEffect(() => {
+    applyPaperTheme(effectiveTheme);
+  }, [effectiveTheme]);
 
   const handleDraftChange = useCallback((value: string) => {
     setDraft(value);
@@ -201,7 +221,20 @@ export default function App() {
 
   const handleThemeChange = useCallback((theme: PaperTheme) => {
     setSettings((prev) => {
-      const next: LetheSettings = { ...prev, theme };
+      const next: LetheSettings = { ...prev, theme, autoNightMode: false };
+      saveSettings(next);
+      return next;
+    });
+  }, []);
+
+  const handleAutoNightModeChange = useCallback((enabled: boolean) => {
+    setSettings((prev) => {
+      const next: LetheSettings = {
+        ...prev,
+        autoNightMode: enabled,
+        // If user enables auto night mode while currently pinned to ink, restore xuan as daytime paper
+        theme: enabled && prev.theme === 'ink' ? 'xuan' : prev.theme,
+      };
       saveSettings(next);
       return next;
     });
@@ -342,7 +375,9 @@ export default function App() {
       <SettingsDrawer
         open={settingsOpen}
         settings={settings}
+        effectiveTheme={effectiveTheme}
         onThemeChange={handleThemeChange}
+        onAutoNightModeChange={handleAutoNightModeChange}
         onSave={handleSaveSettings}
         onClose={() => setSettingsOpen(false)}
       />

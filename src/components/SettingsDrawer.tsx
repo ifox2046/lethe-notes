@@ -16,7 +16,9 @@ import { useDialogFocus } from '../lib/useDialogFocus';
 interface SettingsDrawerProps {
   open: boolean;
   settings: LetheSettings;
+  effectiveTheme: PaperTheme;
   onThemeChange: (theme: PaperTheme) => void;
+  onAutoNightModeChange: (enabled: boolean) => void;
   onSave: (next: LetheSettings) => void;
   onClose: () => void;
 }
@@ -24,7 +26,9 @@ interface SettingsDrawerProps {
 export function SettingsDrawer({
   open,
   settings,
+  effectiveTheme,
   onThemeChange,
+  onAutoNightModeChange,
   onSave,
   onClose,
 }: SettingsDrawerProps) {
@@ -210,6 +214,7 @@ export function SettingsDrawer({
     onSave({
       ...draft,
       theme: settings.theme,
+      autoNightMode: settings.autoNightMode,
       apiBaseUrl: normalizeBaseUrlInput(draft.apiBaseUrl),
       apiKey: draft.apiKey.trim(),
       model: draft.model.trim(),
@@ -295,7 +300,7 @@ export function SettingsDrawer({
 
             <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="选择纸境皮肤">
               {PAPER_THEMES.map((item) => {
-                const selected = settings.theme === item.id;
+                const selected = effectiveTheme === item.id;
                 return (
                   <button
                     key={item.id}
@@ -327,6 +332,44 @@ export function SettingsDrawer({
                   </button>
                 );
               })}
+            </div>
+
+            <div className="flex items-center justify-between gap-4 pt-2">
+              <div className="space-y-0.5">
+                <p id="auto-night-label" className="text-xs tracking-[0.14em] text-[var(--ink)]">
+                  跟随系统自动入夜
+                </p>
+                <p id="auto-night-desc" className="text-[11px] leading-relaxed text-[var(--ink-muted)]">
+                  系统开启深色模式时自动切为夜宣，日间回归所选纸境
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings.autoNightMode}
+                aria-labelledby="auto-night-label"
+                aria-describedby="auto-night-desc"
+                onClick={() => onAutoNightModeChange(!settings.autoNightMode)}
+                className="relative inline-flex h-11 w-12 shrink-0 cursor-pointer items-center justify-end"
+              >
+                <span
+                  className={[
+                    'inline-flex h-6 w-11 items-center border p-0.5 transition-colors duration-200',
+                    settings.autoNightMode
+                      ? 'border-[var(--seal)] bg-[var(--paper-tint)]'
+                      : 'border-[var(--paper-edge-strong)] bg-[var(--paper)]',
+                  ].join(' ')}
+                >
+                  <span
+                    className={[
+                      'h-4 w-4 transition-transform duration-200',
+                      settings.autoNightMode
+                        ? 'translate-x-5 bg-[var(--seal)]'
+                        : 'translate-x-0 bg-[var(--ink-muted)]',
+                    ].join(' ')}
+                  />
+                </span>
+              </button>
             </div>
           </section>
 

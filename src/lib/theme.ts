@@ -59,6 +59,24 @@ export function getPaperThemeMeta(theme: PaperTheme): PaperThemeOption {
   return PAPER_THEMES.find((t) => t.id === theme) ?? PAPER_THEMES[0];
 }
 
+export function systemPrefersDark(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+export function resolveEffectiveTheme(
+  theme: PaperTheme,
+  autoNightMode: boolean,
+  prefersDark: boolean = systemPrefersDark(),
+): PaperTheme {
+  if (autoNightMode && prefersDark) {
+    return 'ink';
+  }
+  return theme;
+}
+
 export function applyPaperTheme(theme: PaperTheme): void {
   const meta = getPaperThemeMeta(theme);
 
