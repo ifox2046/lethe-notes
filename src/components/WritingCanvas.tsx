@@ -113,11 +113,11 @@ export function WritingCanvas({ draft, onDraftChange, onCommitNote }: WritingCan
         )}
       </div>
 
-      {/* Sticky mobile-friendly action & quiet covenant footer */}
+      {/* Sticky mobile-friendly action & quiet covenant footer — always transparent over Xuan paper */}
       <div
         className={[
-          'sticky bottom-4 mt-8 flex min-h-12 items-center justify-between gap-4 py-1 sm:static sm:bg-transparent',
-          hasContent ? 'bg-[#f6f2e9]/92' : 'bg-transparent',
+          'sticky bottom-4 mt-8 flex min-h-12 items-center justify-between gap-4 bg-transparent py-1 sm:static',
+          hasContent ? 'pointer-events-none' : '',
         ].join(' ')}
       >
         <div className="min-w-0 flex-1">
@@ -148,14 +148,14 @@ export function WritingCanvas({ draft, onDraftChange, onCommitNote }: WritingCan
             onClick={() => void handleSink()}
             disabled={sinking}
             className={[
-              'group inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-3 px-1 text-sm tracking-[0.22em] transition-opacity duration-300',
+              'pointer-events-auto group inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-3 bg-transparent px-1 text-sm tracking-[0.22em] transition-opacity duration-300',
               sinking ? 'pointer-events-none opacity-0' : 'opacity-100',
             ].join(' ')}
           >
             <span className="font-mono-meta hidden text-[11px] tracking-normal text-[#6b6459] sm:inline">
               {shortcutLabel}
             </span>
-            <span className="inline-flex h-8 items-center border border-[#94342b]/75 px-3 text-xs tracking-[0.28em] text-[#94342b] transition-colors duration-200 group-hover:bg-[#94342b] group-hover:text-[#faf7f0] active:scale-[0.98]">
+            <span className="inline-flex h-8 items-center border border-[#94342b]/75 bg-[#f4eee2]/85 px-3 text-xs tracking-[0.28em] text-[#94342b] transition-colors duration-200 group-hover:bg-[#94342b] group-hover:text-[#faf7f0] active:scale-[0.98]">
               沉入
             </span>
           </button>
