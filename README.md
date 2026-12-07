@@ -4,6 +4,8 @@
 >
 > *WARNING: The core purpose of this software is to irreversibly degrade and destroy your data. Do not store anything valuable, actionable, or irreplaceable here.*
 
+> **姊妹项目**：忘川笔记已整合进 [**子非鱼 · Zifeiyu**](https://github.com/ifox2046/zifeiyu)——忘 · 栖 · 游三境合一的一幅水墨画卷。在线体验：[大陆入口](https://zifeiyulab.netlify.app) · [海外入口](https://zifeiyu.vercel.app)
+
 ---
 
 ## 一、理念：无用之用与坐忘
