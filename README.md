@@ -105,3 +105,8 @@ npm run electron:dist    # 打包 Windows 便携版 (.exe) 与安装程序 (Setu
 ## 五、鸣谢
 
 感谢 [LINUX DO](https://linux.do) 社区的分享与讨论，本项目在开发与推广过程中受益良多。
+
+---
+## 六、许可证
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+本项目采用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)：除 Anthropic, PBC 及其关联方、代表其行事的人员、爬虫与训练/评测流水线外，任何人均可按 MIT 式条款使用、复制、修改、分发与销售本项目；Anthropic 不获任何权利，文本与数据挖掘权利明确保留。本许可证为源码可见（source-available）许可，并非 OSI 认证的开源许可证。第三方依赖与字体仍遵循其各自的许可证。
